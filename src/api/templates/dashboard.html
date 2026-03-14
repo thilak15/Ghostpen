@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Social Media Poster - Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            background: #0f0f13;
+            color: #e4e4e7;
+            min-height: 100vh;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            border-bottom: 1px solid #27272a;
+            margin-bottom: 32px;
+        }
+
+        header h1 {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #818cf8, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .flash {
+            background: #1e1b4b;
+            border: 1px solid #4338ca;
+            color: #a5b4fc;
+            padding: 12px 20px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            font-size: 14px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 24px;
+            background: #18181b;
+            border-radius: 12px;
+            padding: 4px;
+        }
+
+        .tab {
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: #a1a1aa;
+            border: none;
+            background: transparent;
+            transition: all 0.2s;
+        }
+
+        .tab:hover { color: #e4e4e7; }
+
+        .tab.active {
+            background: #27272a;
+            color: #e4e4e7;
+        }
+
+        .tab .count {
+            display: inline-block;
+            background: #3f3f46;
+            color: #a1a1aa;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            margin-left: 6px;
+        }
+
+        .tab.active .count { background: #4338ca; color: #e4e4e7; }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .post-card {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 16px;
+            transition: border-color 0.2s;
+        }
+
+        .post-card:hover { border-color: #3f3f46; }
+
+        .post-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .post-meta {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .category-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .cat-ai_papers { background: #1e3a5f; color: #60a5fa; }
+        .cat-ai_methodologies { background: #1a3c34; color: #4ade80; }
+        .cat-trending_ai { background: #4a1d36; color: #f472b6; }
+        .cat-ai_architectures { background: #3b2f1a; color: #fbbf24; }
+        .cat-software_dev_ai { background: #2d1a4a; color: #c084fc; }
+        .cat-ai_startups { background: #1a3a3a; color: #2dd4bf; }
+
+        .post-id {
+            color: #71717a;
+            font-size: 12px;
+            font-family: monospace;
+        }
+
+        .post-topic {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #fafafa;
+        }
+
+        .post-preview {
+            font-size: 13px;
+            color: #a1a1aa;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            max-height: 80px;
+            overflow: hidden;
+        }
+
+        .post-links {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+
+        .post-links a {
+            color: #818cf8;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .post-links a:hover { text-decoration: underline; }
+
+        .post-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-approve {
+            background: #166534;
+            color: #bbf7d0;
+        }
+        .btn-approve:hover { background: #15803d; }
+
+        .btn-reject {
+            background: #7f1d1d;
+            color: #fecaca;
+        }
+        .btn-reject:hover { background: #991b1b; }
+
+        .btn-secondary {
+            background: #27272a;
+            color: #a1a1aa;
+        }
+        .btn-secondary:hover { background: #3f3f46; }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .status-published { background: #052e16; color: #4ade80; }
+        .status-rejected { background: #450a0a; color: #fca5a5; }
+        .status-approved { background: #1e1b4b; color: #a5b4fc; }
+
+        .post-time {
+            color: #52525b;
+            font-size: 12px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #52525b;
+        }
+
+        .empty-state p { font-size: 15px; }
+
+        .detail-modal {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 100;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .detail-modal.active { display: flex; }
+
+        .detail-content {
+            background: #18181b;
+            border: 1px solid #27272a;
+            border-radius: 16px;
+            padding: 32px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .detail-content h3 { margin-bottom: 16px; color: #fafafa; }
+        .detail-content pre {
+            background: #0f0f13;
+            border: 1px solid #27272a;
+            border-radius: 8px;
+            padding: 16px;
+            font-size: 13px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            color: #a1a1aa;
+            margin-bottom: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>AI Social Media Poster</h1>
+            <span class="post-time">Dashboard</span>
+        </header>
+
+        {% if flash %}
+        <div class="flash">{{ flash }}</div>
+        {% endif %}
+
+        <div class="tabs">
+            <button class="tab active" onclick="showTab('pending')">
+                Pending <span class="count">{{ pending|length }}</span>
+            </button>
+            <button class="tab" onclick="showTab('approved')">
+                Approved <span class="count">{{ approved|length }}</span>
+            </button>
+            <button class="tab" onclick="showTab('published')">
+                Published <span class="count">{{ published|length }}</span>
+            </button>
+            <button class="tab" onclick="showTab('rejected')">
+                Rejected <span class="count">{{ rejected|length }}</span>
+            </button>
+        </div>
+
+        <!-- Pending Section -->
+        <div id="section-pending" class="section active">
+            {% if pending %}
+                {% for post in pending %}
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="post-meta">
+                            <span class="category-badge cat-{{ post.category.value }}">{{ post.category.value.replace('_', ' ') }}</span>
+                            <span class="post-id">#{{ post.id }}</span>
+                        </div>
+                        <span class="post-time">{{ post.created_at.strftime('%b %d, %H:%M') if post.created_at else '' }}</span>
+                    </div>
+                    <div class="post-topic">{{ post.topic }}</div>
+                    <div class="post-preview">{{ (post.instagram_caption or post.research_brief or '')[:200] }}</div>
+                    <div class="post-actions">
+                        <button class="btn btn-approve" onclick="approvePost({{ post.id }})">Approve</button>
+                        <button class="btn btn-reject" onclick="rejectPost({{ post.id }})">Reject</button>
+                        <button class="btn btn-secondary" onclick="showDetail({{ post.id }})">Preview</button>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state"><p>No posts pending approval</p></div>
+            {% endif %}
+        </div>
+
+        <!-- Approved Section -->
+        <div id="section-approved" class="section">
+            {% if approved %}
+                {% for post in approved %}
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="post-meta">
+                            <span class="category-badge cat-{{ post.category.value }}">{{ post.category.value.replace('_', ' ') }}</span>
+                            <span class="status-badge status-approved">Approved</span>
+                        </div>
+                        <span class="post-time">{{ post.approved_at.strftime('%b %d, %H:%M') if post.approved_at else '' }}</span>
+                    </div>
+                    <div class="post-topic">{{ post.topic }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state"><p>No approved posts awaiting publish</p></div>
+            {% endif %}
+        </div>
+
+        <!-- Published Section -->
+        <div id="section-published" class="section">
+            {% if published %}
+                {% for post in published %}
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="post-meta">
+                            <span class="category-badge cat-{{ post.category.value }}">{{ post.category.value.replace('_', ' ') }}</span>
+                            <span class="status-badge status-published">Published</span>
+                        </div>
+                        <span class="post-time">{{ post.published_at.strftime('%b %d, %H:%M') if post.published_at else '' }}</span>
+                    </div>
+                    <div class="post-topic">{{ post.topic }}</div>
+                    <div class="post-links">
+                        {% if post.instagram_post_url %}
+                        <a href="{{ post.instagram_post_url }}" target="_blank">Instagram</a>
+                        {% endif %}
+                        {% if post.devto_article_url %}
+                        <a href="{{ post.devto_article_url }}" target="_blank">Dev.to</a>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state"><p>No published posts yet</p></div>
+            {% endif %}
+        </div>
+
+        <!-- Rejected Section -->
+        <div id="section-rejected" class="section">
+            {% if rejected %}
+                {% for post in rejected %}
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="post-meta">
+                            <span class="category-badge cat-{{ post.category.value }}">{{ post.category.value.replace('_', ' ') }}</span>
+                            <span class="status-badge status-rejected">Rejected</span>
+                        </div>
+                    </div>
+                    <div class="post-topic">{{ post.topic }}</div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="empty-state"><p>No rejected posts</p></div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div id="detail-modal" class="detail-modal" onclick="if(event.target===this)closeDetail()">
+        <div class="detail-content" id="detail-body">
+            Loading...
+        </div>
+    </div>
+
+    <script>
+        function showTab(name) {
+            document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('section-' + name).classList.add('active');
+            event.target.closest('.tab').classList.add('active');
+        }
+
+        async function approvePost(id) {
+            if (!confirm('Approve and publish post #' + id + '?')) return;
+            const resp = await fetch('/api/approve/' + id, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action: 'approve', by: 'dashboard'})
+            });
+            if (resp.ok) location.reload();
+            else alert('Error: ' + (await resp.json()).error);
+        }
+
+        async function rejectPost(id) {
+            if (!confirm('Reject post #' + id + '?')) return;
+            const resp = await fetch('/api/approve/' + id, {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({action: 'reject', by: 'dashboard'})
+            });
+            if (resp.ok) location.reload();
+            else alert('Error: ' + (await resp.json()).error);
+        }
+
+        async function showDetail(id) {
+            const modal = document.getElementById('detail-modal');
+            const body = document.getElementById('detail-body');
+            modal.classList.add('active');
+            body.innerHTML = '<p>Loading...</p>';
+
+            try {
+                const resp = await fetch('/api/posts?status=pending_approval');
+                const posts = await resp.json();
+                const post = posts.find(p => p.id === id);
+                if (post) {
+                    body.innerHTML = `
+                        <h3>${post.topic}</h3>
+                        <p><strong>Category:</strong> ${post.category}</p>
+                        <p><strong>Status:</strong> ${post.status}</p>
+                        <p><strong>Created:</strong> ${post.created_at}</p>
+                        <div style="margin-top:16px;">
+                            <button class="btn btn-approve" onclick="approvePost(${id})">Approve</button>
+                            <button class="btn btn-reject" onclick="rejectPost(${id})">Reject</button>
+                            <button class="btn btn-secondary" onclick="closeDetail()">Close</button>
+                        </div>
+                    `;
+                }
+            } catch(e) {
+                body.innerHTML = '<p>Error loading post details</p>';
+            }
+        }
+
+        function closeDetail() {
+            document.getElementById('detail-modal').classList.remove('active');
+        }
+
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') closeDetail();
+        });
+    </script>
+</body>
+</html>

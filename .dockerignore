@@ -1,0 +1,11 @@
+.git
+.env
+__pycache__
+*.pyc
+.cursor
+.vscode
+*.egg-info
+dist
+build
+node_modules
+.pytest_cache
